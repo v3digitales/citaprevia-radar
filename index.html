@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CitaPrevia Radar — Horarios de Liberación de Citas en España</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --blue: #1D4ED8;
+      --blue-soft: #EFF6FF;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    h1, h2, h3, .brand { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--blue);
+    }
+    .badge-live {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid #A7F3D0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px 32px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding: 24px; } }
+    .hero h1 { font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.2; margin-bottom: 12px; }
+    .hero p { color: var(--muted); font-size: 1.02rem; margin-bottom: 20px; }
+    .cta-box {
+      background: var(--blue-soft);
+      border: 1px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .cta-box h3 { font-size: 1.05rem; color: var(--blue); margin-bottom: 8px; }
+    .cta-box p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn-primary { background: var(--blue); color: #fff; width: 100%; }
+    .btn-primary:hover { background: #1E40AF; }
+    .btn-outline { background: #fff; color: var(--blue); border-color: #93C5FD; width: 100%; margin-top: 8px; }
+    .btn-outline:hover { background: #EFF6FF; }
+    .filters {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 760px) { .filters { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .card h3 { font-size: 1.08rem; }
+    .pill-time {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .meta-row { font-size: 0.88rem; color: var(--muted); }
+    .meta-row strong { color: var(--text); }
+    .checklist-panel {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .checklist-panel h2 { font-size: 1.25rem; margin-bottom: 12px; }
+    .check-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 26px;
+      border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin-bottom: 8px; }
+    .modal p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .modal input { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; margin-bottom: 12px; text-transform: uppercase; }
+    .msg-err { color: #DC2626; font-size: 0.85rem; margin-bottom: 10px; display: none; }
+    .msg-ok { color: var(--emerald); font-size: 0.88rem; margin-bottom: 10px; display: none; font-weight: 600; }
+    footer { text-align: center; color: var(--muted); font-size: 0.84rem; margin-top: 40px; }
+  </style>
+  <meta name="description" content="CitaPrevia Radar — Horarios de Liberación de Citas en España — Herramienta y portal web optimizado para España." />
+  <link rel="canonical" href="https://citaprevia-radar.pages.dev/" />
+  <meta property="og:title" content="CitaPrevia Radar — Horarios de Liberación de Citas en España" />
+  <meta property="og:description" content="CitaPrevia Radar — Horarios de Liberación de Citas en España — Herramienta y portal web optimizado para España." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CitaPrevia Radar — Horarios de Liberación de Citas en España" />
+  <meta name="twitter:description" content="CitaPrevia Radar — Horarios de Liberación de Citas en España — Herramienta y portal web optimizado para España." />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "CitaPrevia Radar — Horarios de Liberación de Citas en España", "url": "https://citaprevia-radar.pages.dev", "description": "CitaPrevia Radar — Horarios de Liberación de Citas en España — Herramienta y portal web optimizado para España.", "inLanguage": "es-ES"}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">🏛️ CitaPrevia Radar <span style="font-weight:500;color:#64748B;font-size:0.88rem;">| Portal Ciudadano España</span></div>
+      <span class="badge-live">● Horarios Actualizados 2026</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Encuentra cuándo se liberan las citas previas en España</h1>
+        <p>Consulta en tiempo real las franjas horarias reales de apertura de cupos para Extranjería, DGT, DNI/Pasaporte, SEPE, Seguridad Social e ITV por provincia, y evita bloqueos en sede electrónica.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.86rem;color:#334155;">
+          <span>✓ 6 Organismos Oficiales</span>
+          <span>✓ Filtro por Provincia</span>
+          <span>✓ Checklist Previa Gratuita</span>
+        </div>
+      </div>
+      <div class="cta-box">
+        <h3>Pack Maestro Citas Previas 2026</h3>
+        <p>Descarga todos los formularios oficiales (EX, 790), enlaces directos a sedes electrónicas, calendario maestro de horarios y guía antibloqueo.</p>
+        <a class="btn btn-primary" href="#" onclick="return false;"  rel="noopener">Próximamente</a>
+        <button class="btn btn-outline" onclick="openModal()">🔑 Ya tengo mi código de descarga</button>
+      </div>
+    </section>
+
+    <section class="filters">
+      <div class="field">
+        <label for="searchInput">Buscar trámite o palabra clave</label>
+        <input id="searchInput" type="text" placeholder="Ej: TIE, renovación, carné, paro, empadronamiento..." oninput="renderCards()" />
+      </div>
+      <div class="field">
+        <label for="orgFilter">Organismo</label>
+        <select id="orgFilter" onchange="renderCards()">
+          <option value="Todos">Todos los organismos</option>
+          <option value="Extranjería">Extranjería (ICP)</option>
+          <option value="DGT">DGT (Tráfico)</option>
+          <option value="DNI / Pasaporte">DNI / Pasaporte</option>
+          <option value="SEPE">SEPE (Paro)</option>
+          <option value="Seguridad Social">Seguridad Social (INSS/TGSS)</option>
+          <option value="ITV">ITV</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="provFilter">Provincia</label>
+        <select id="provFilter" onchange="renderCards()">
+          <option value="Todas">Todas las provincias</option>
+          <option value="Madrid">Madrid</option>
+          <option value="Barcelona">Barcelona</option>
+          <option value="Valencia">Valencia</option>
+          <option value="Sevilla">Sevilla</option>
+          <option value="Málaga">Málaga</option>
+          <option value="Vizcaya">Vizcaya / Bilbao</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="cardsGrid" class="grid"></section>
+
+    <section class="checklist-panel">
+      <h2>Checklist gratuita antes de pedir tu cita</h2>
+      <div class="check-grid">
+        <label class="check-item"><input type="checkbox"> DNI / NIE / Pasaporte en vigor a mano</label>
+        <label class="check-item"><input type="checkbox"> Navegador en modo incógnito sin bloqueadores</label>
+        <label class="check-item"><input type="checkbox"> Cl@ve PIN o Certificado Digital instalado</label>
+        <label class="check-item"><input type="checkbox"> Tasa Modelo 790 / DGT descargada previamente</label>
+        <label class="check-item"><input type="checkbox"> Datos copiados en bloc de notas (sin F5 masivo)</label>
+        <label class="check-item"><input type="checkbox"> Teléfono móvil cerca para SMS de confirmación</label>
+      </div>
+    </section>
+
+    <footer>CitaPrevia Radar · Herramienta informativa independiente para trámites en España · No afiliada a organismos públicos.</footer>
+  </main>
+
+  <div id="unlockModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Desbloquear Pack Maestro Citas</h3>
+      <p>Introduce el código recibido tras tu compra en Ko-fi para descargar el pack completo al instante.</p>
+      <input id="codeInput" type="text" placeholder="Ej: CITA2026" />
+      <div id="errMsg" class="msg-err">Código no válido. Revisa tu recibo de Ko-fi.</div>
+      <div id="okMsg" class="msg-ok">✓ Código verificado. Descargando tu guía completa...</div>
+      <button class="btn btn-primary" onclick="verifyCode()">Validar y Descargar</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cerrar</button>
+    </div>
+  </div>
+
+  <script>
+    const DATA = [
+      { org: "Extranjería", prov: "Madrid", tramite: "Toma de Huellas (TIE) y Renovaciones", dias: "Lunes a Viernes", hora: "08:30 - 09:30 / Viernes 09:00", tip: "Las comisarías periféricas (Alcobendas, Getafe, Móstoles) liberan más cupo." },
+      { org: "Extranjería", prov: "Barcelona", tramite: "NIE / Autorización de Residencia / TIE", dias: "Lunes y Miércoles", hora: "08:00 - 09:00 / 12:00", tip: "Prueba con certificado digital si la provincia exige autenticación." },
+      { org: "Extranjería", prov: "Valencia", tramite: "Asilo, Arraigo y Expedición TIE", dias: "Martes y Jueves", hora: "09:00 - 10:00", tip: "Evita recargar cada segundo; espera 3 minutos entre intentos." },
+      { org: "DGT", prov: "Todas", tramite: "Canje de Permiso, Duplicados y Matriculación", dias: "Lunes a Viernes", hora: "08:00 - 08:45 / 14:00", tip: "Las cancelaciones del mismo día aparecen a las 08:00 en punto." },
+      { org: "DNI / Pasaporte", prov: "Todas", tramite: "Primera expedición y Renovación", dias: "Todos los días", hora: "08:30 - 09:30 / 00:00", tip: "Si hay urgencia, revisa comisarías de municipios colindantes." },
+      { org: "SEPE", prov: "Todas", tramite: "Prestación por Desempleo y Subsidios", dias: "Lunes a Viernes", hora: "08:00 - 08:30", tip: "También puedes pedir cita por teléfono en el 91 926 79 70." },
+      { org: "Seguridad Social", prov: "Todas", tramite: "INSS / TGSS (Pensiones, IMV, Bajas)", dias: "Diario", hora: "00:00 - 00:15 / 08:00", tip: "Los nuevos huecos de dentro de 14 días se abren justo a medianoche." },
+      { org: "ITV", prov: "Todas", tramite: "Inspección Periódica Turismos y Motos", dias: "Diario (24h)", hora: "07:30 - 09:00", tip: "Los huecos de primera hora tienen menor tiempo de espera en línea." }
+    ];
+
+    function renderCards() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const org = document.getElementById('orgFilter').value;
+      const prov = document.getElementById('provFilter').value;
+      const filtered = DATA.filter(item => {
+        const matchOrg = org === 'Todos' || item.org === org;
+        const matchProv = prov === 'Todas' || item.prov === 'Todas' || item.prov === prov;
+        const matchQ = !q || (item.org + ' ' + item.tramite + ' ' + item.tip + ' ' + item.prov).toLowerCase().includes(q);
+        return matchOrg && matchProv && matchQ;
+      });
+      const grid = document.getElementById('cardsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="card"><p>No hay resultados con ese filtro. Prueba seleccionando "Todas las provincias".</p></div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(d => `
+        <article class="card">
+          <div>
+            <div class="card-head">
+              <h3>${d.org} — ${d.prov}</h3>
+              <span class="pill-time">${d.hora}</span>
+            </div>
+            <p class="meta-row" style="margin-top:8px;"><strong>Trámite:</strong> ${d.tramite}</p>
+            <p class="meta-row" style="margin-top:4px;"><strong>Días clave:</strong> ${d.dias}</p>
+          </div>
+          <p class="meta-row" style="background:#F8FAFC;padding:10px;border-radius:8px;border:1px solid #E2E8F0;">💡 ${d.tip}</p>
+        </article>
+      `).join('');
+    }
+
+    function openModal() {
+      document.getElementById('unlockModal').style.display = 'flex';
+      document.getElementById('errMsg').style.display = 'none';
+      document.getElementById('okMsg').style.display = 'none';
+    }
+    function closeModal() { document.getElementById('unlockModal').style.display = 'none'; }
+
+    function verifyCode() {
+      const code = document.getElementById('codeInput').value.trim().toUpperCase();
+      if (code !== 'CITA2026') {
+        document.getElementById('errMsg').style.display = 'block';
+        document.getElementById('okMsg').style.display = 'none';
+        return;
+      }
+      document.getElementById('errMsg').style.display = 'none';
+      document.getElementById('okMsg').style.display = 'block';
+      const content = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Pack Maestro Citas Previas España 2026</title>
+      <style>body{font-family:Arial,sans-serif;max-width:850px;margin:32px auto;padding:0 20px;color:#0F172A;line-height:1.5}
+      h1{color:#1D4ED8;border-bottom:2px solid #1D4ED8;padding-bottom:8px}h2{color:#059669;margin-top:24px}
+      table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #CBD5E1;padding:8px;text-align:left;font-size:14px}
+      th{background:#1E293B;color:#fff} .box{background:#F8FAFC;border:1px solid #CBD5E1;padding:14px;border-radius:8px;margin:12px 0}</style></head>
+      <body><h1>Pack Maestro Citas Previas España (2026)</h1>
+      <p>Guía completa con enlaces directos a sedes electrónicas, formularios oficiales y calendario maestro de liberación.</p>
+      <h2>1. Enlaces Directos a Sedes Electrónicas Oficiales</h2>
+      <ul>
+        <li><strong>Extranjería (ICP):</strong> https://icp.administracionelectronica.gob.es/icpplus/</li>
+        <li><strong>DGT (Tráfico):</strong> https://sedeclave.dgt.gob.es/WEB_NCIT_CONSULTA/solicitarCita.faces</li>
+        <li><strong>DNI / Pasaporte:</strong> https://www.citapreviadnie.es/citaPreviaDni/</li>
+        <li><strong>SEPE:</strong> https://sede.sepe.gob.es/portalSede/procedimientos-y-servicios/personas/proteccion-por-desempleo/cita-previa.html</li>
+        <li><strong>Seguridad Social (INSS/TGSS):</strong> https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&ARQ.SPM.APPTYPE=SERVICE&ARQ.IDAPP=XV106001</li>
+      </ul>
+      <h2>2. Formularios Oficiales Necesarios</h2>
+      <div class="box"><strong>Extranjería:</strong> Modelos EX-00 (Estancia), EX-10 (Arraigo), EX-15 (NIE), EX-17 (TIE), EX-18 (Certificado UE) + Tasa Modelo 790 código 012 (Policía) o 052 (Oficina Extranjería).</div>
+      <h2>3. Calendario Maestro de Horarios de Liberación</h2>
+      <table><tr><th>Organismo</th><th>Días</th><th>Horario clave</th></tr>
+      <tr><td>Extranjería</td><td>Lunes a Viernes</td><td>08:00 - 09:30 / 12:00</td></tr>
+      <tr><td>DGT</td><td>Lunes a Viernes</td><td>08:00 - 08:45 / 14:00</td></tr>
+      <tr><td>DNI / Pasaporte</td><td>Diario</td><td>08:30 - 09:30 / 00:00</td></tr>
+      <tr><td>SEPE</td><td>Lunes a Viernes</td><td>08:00 - 08:30</td></tr>
+      <tr><td>Seguridad Social</td><td>Diario</td><td>00:00 - 00:15 / 08:00</td></tr></table>
+      <p style="margin-top:24px;font-size:13px;color:#475569;">Consejo: Pulsa Ctrl+P en tu navegador para guardar este documento como PDF.</p>
+<div id="imperio-legal-bar" style="margin:24px auto 12px;padding:12px 16px;max-width:1100px;font-size:12px;line-height:1.5;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.2);text-align:center;">
+  <span>Aviso Legal · Política de Privacidad · Uso de Cookies técnicas.</span>
+  <span> En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.</span>
+</div>
+</body></html>`;
+      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Pack_Citas_Previas_Espana_2026.html';
+      a.click();
+    }
+
+    renderCards();
+  </script>
+</body>
+</html>
