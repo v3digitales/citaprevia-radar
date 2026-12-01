@@ -278,7 +278,7 @@
     <div class="modal">
       <h3>Desbloquear Pack Maestro Citas</h3>
       <p>Introduce el código recibido tras tu compra en Ko-fi para descargar el pack completo al instante.</p>
-      <input id="codeInput" type="text" placeholder="Ej: CITA2026" />
+      <input id="codeInput" type="text" placeholder="Introduce tu código de Ko-fi" />
       <div id="errMsg" class="msg-err">Código no válido. Revisa tu recibo de Ko-fi.</div>
       <div id="okMsg" class="msg-ok">✓ Código verificado. Descargando tu guía completa...</div>
       <button class="btn btn-primary" onclick="verifyCode()">Validar y Descargar</button>
@@ -335,9 +335,10 @@
     }
     function closeModal() { document.getElementById('unlockModal').style.display = 'none'; }
 
-    function verifyCode() {
+    async function _v3Sha256(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function verifyCode() {
       const code = document.getElementById('codeInput').value.trim().toUpperCase();
-      if (code !== 'CITA2026') {
+      if (await _v3Sha256(code) !== '593015e6e3430b6ae9b11f7f984e2db76a22910d2a40afacc9e4843e8448f939') {
         document.getElementById('errMsg').style.display = 'block';
         document.getElementById('okMsg').style.display = 'none';
         return;
